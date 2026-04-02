@@ -1,4 +1,5 @@
 from django.urls import path
+from django.urls import path
 from . import views
 
 urlpatterns = [
@@ -10,6 +11,6 @@ urlpatterns = [
     path('devis/<int:pk>/supprimer/',   views.devis_delete,    name='devis_delete'),
     path('devis/<int:pk>/simuler/',     views.simulateur,      name='simulateur'),
     path('devis/<int:pk>/dupliquer/',   views.devis_dupliquer, name='devis_dupliquer'),
-    path('export/csv/',                 views.export_csv,      name='export_csv'),
+    path('export/excel/',               views.export_excel,    name='export_excel'),
     path('analyse/',                    views.analyse,         name='analyse'),
 ]

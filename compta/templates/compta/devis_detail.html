@@ -1,67 +1,43 @@
-{% extends 'compta/base.html' %} {% block title %}{{ devis.numero }}{% endblock
-%} {% block page_title %}{{ devis.numero }}{% endblock %} {% block breadcrumb %}
+{% extends 'compta/base.html' %}
+{% block title %}{{ devis.numero }}{% endblock %}
+{% block page_title %}{{ devis.numero }}{% endblock %}
+
+{% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
 <li class="breadcrumb-item"><a href="{% url 'devis_list' %}">Devis</a></li>
 <li class="breadcrumb-item active">{{ devis.numero }}</li>
-{% endblock %} {% block content %}
+{% endblock %}
+
+{% block content %}
 
 <!-- Action bar -->
 <div class="d-flex gap-2 mb-4 no-print flex-wrap">
-  <a
-    href="{% url 'devis_update' devis.pk %}"
-    class="btn btn-outline-secondary btn-sm"
-    ><i class="fa fa-pen me-1"></i>Modifier</a
-  >
-  <a
-    href="{% url 'devis_dupliquer' devis.pk %}"
-    class="btn btn-outline-primary btn-sm"
-    ><i class="fa fa-copy me-1"></i>Dupliquer</a
-  >
-  <a
-    href="{% url 'devis_delete' devis.pk %}"
-    class="btn btn-outline-danger btn-sm"
-    ><i class="fa fa-trash me-1"></i>Supprimer</a
-  >
+  <a href="{% url 'devis_update' devis.pk %}" class="btn btn-outline-secondary btn-sm">
+    <i class="fa fa-pen me-1"></i>Modifier
+  </a>
+  <a href="{% url 'devis_dupliquer' devis.pk %}" class="btn btn-outline-primary btn-sm">
+    <i class="fa fa-copy me-1"></i>Dupliquer
+  </a>
+  <a href="{% url 'devis_delete' devis.pk %}" class="btn btn-outline-danger btn-sm">
+    <i class="fa fa-trash me-1"></i>Supprimer
+  </a>
   <button onclick="window.print()" class="btn btn-outline-dark btn-sm ms-auto">
     <i class="fa fa-print me-1"></i>Imprimer / PDF
   </button>
 </div>
 
-<!-- ─── Print header (visible only on print) ─── -->
-<div class="d-none d-print-block mb-4">
-  <div class="d-flex justify-content-between align-items-start">
-    <div>
-      <h2 style="font-family: Syne, sans-serif; font-weight: 800">AnalytiCA</h2>
-      <p class="text-muted mb-0" style="font-size: 0.8rem">
-        Système de Comptabilité Analytique — Direct Costing
-      </p>
-    </div>
-    <div class="text-end">
-      <h4>DEVIS N° {{ devis.numero }}</h4>
-      <p class="mb-0" style="font-size: 0.8rem">
-        Date : {{ devis.date_creation|date:"d/m/Y" }}
-      </p>
-    </div>
-  </div>
-  <hr />
-</div>
-
-<!-- ─── Header info ─── -->
+<!-- Header info -->
 <div class="row g-3 mb-4">
   <div class="col-md-6">
     <div class="metric-block">
       <div class="metric-label">Client</div>
-      <div class="metric-value" style="font-size: 1.1rem">
-        {{ devis.client }}
-      </div>
+      <div class="metric-value" style="font-size:1.1rem">{{ devis.client }}</div>
       <div class="metric-formula">
         {{ devis.produit }} &nbsp;|&nbsp; {{ devis.get_statut_display }}
         &nbsp;|&nbsp; {{ devis.date_creation|date:"d/m/Y" }}
       </div>
       {% if devis.description %}
-      <p class="mt-2 mb-0" style="font-size: 0.8rem; color: var(--muted)">
-        {{ devis.description }}
-      </p>
+      <p class="mt-2 mb-0" style="font-size:0.8rem;color:var(--muted)">{{ devis.description }}</p>
       {% endif %}
     </div>
   </div>
@@ -80,15 +56,9 @@
     </div>
   </div>
   <div class="col-md-2">
-    <div
-      class="metric-block text-center"
-      style="border-color:{% if devis.est_rentable %}var(--success){% else %}var(--danger){% endif %}"
-    >
+    <div class="metric-block text-center" style="border-color:{% if devis.est_rentable %}var(--success){% else %}var(--danger){% endif %}">
       <div class="metric-label">Rentabilité</div>
-      <div
-        class="metric-value"
-        style="color:{% if devis.est_rentable %}var(--success){% else %}var(--danger){% endif %}"
-      >
+      <div class="metric-value" style="color:{% if devis.est_rentable %}var(--success){% else %}var(--danger){% endif %}">
         {% if devis.est_rentable %}✓ OUI{% else %}✗ NON{% endif %}
       </div>
       <div class="metric-formula">Sur ce devis</div>
@@ -96,17 +66,16 @@
   </div>
 </div>
 
-<!-- ─── Tableau de Résultat Différentiel ─── -->
+<!-- Tableau Résultat Différentiel -->
 <div class="section-header">
-  <i class="fa fa-table-list me-2 text-primary"></i>Tableau de Résultat
-  Différentiel
+  <i class="fa fa-table-list me-2 text-primary"></i>Tableau de Résultat Différentiel
 </div>
 <div class="data-table mb-4">
   <div class="table-responsive">
     <table class="table diff-table mb-0">
       <thead>
         <tr>
-          <th style="width: 50%">Rubrique</th>
+          <th style="width:50%">Rubrique</th>
           <th class="text-end">Montant (DA)</th>
           <th class="text-end">Par Unité (DA)</th>
           <th class="text-end">% CA</th>
@@ -115,11 +84,8 @@
       <tbody>
         <tr>
           <td>
-            <strong>Chiffre d'Affaires (CA)</strong><br /><small
-              class="text-muted"
-              >PU × Quantité = {{ devis.prix_unitaire }} × {{ devis.quantite
-              }}</small
-            >
+            <strong>Chiffre d'Affaires (CA)</strong><br/>
+            <small class="text-muted">PU × Quantité = {{ devis.prix_unitaire }} × {{ devis.quantite }}</small>
           </td>
           <td>{{ devis.ca|floatformat:2 }}</td>
           <td>{{ devis.prix_unitaire|floatformat:2 }}</td>
@@ -127,23 +93,14 @@
         </tr>
         <tr class="table-light">
           <td>
-            <strong>(-) Coût Variable Total (CV)</strong><br /><small
-              class="text-muted"
-              >CVU × Quantité = {{ devis.cout_variable_unit }} × {{
-              devis.quantite }}</small
-            >
+            <strong>(-) Coût Variable Total (CV)</strong><br/>
+            <small class="text-muted">CVU × Quantité = {{ devis.cout_variable_unit }} × {{ devis.quantite }}</small>
           </td>
-          <td class="text-danger">
-            {{ devis.cout_variable_total|floatformat:2 }}
-          </td>
-          <td class="text-danger">
-            {{ devis.cout_variable_unit|floatformat:2 }}
-          </td>
-          <td class="text-danger">
-            {{ devis.taux_mscv|floatformat:1|add:" %" }}
-          </td>
+          <td class="text-danger">{{ devis.cout_variable_total|floatformat:2 }}</td>
+          <td class="text-danger">{{ devis.cout_variable_unit|floatformat:2 }}</td>
+          <td class="text-danger">{{ devis.taux_mscv|floatformat:1 }} %</td>
         </tr>
-        <tr style="background: #f0f7ff">
+        <tr style="background:#f0f7ff">
           <td><strong>= Marge sur Coût Variable (MSCV)</strong></td>
           <td><strong>{{ devis.mscv|floatformat:2 }}</strong></td>
           <td>{{ devis.mscv|floatformat:2 }}</td>
@@ -158,18 +115,17 @@
         <tr class="diff-total">
           <td><strong>= RÉSULTAT NET</strong></td>
           <td>
-            <strong
-              style="color:{% if devis.est_rentable %}#00ffaa{% else %}#ff6b6b{% endif %}"
-            >
-              {% if devis.est_rentable %}+{% endif %}{{
-              devis.resultat_net|floatformat:2 }}
+            <strong style="color:{% if devis.est_rentable %}#00ffaa{% else %}#ff6b6b{% endif %}">
+              {% if devis.est_rentable %}+{% endif %}{{ devis.resultat_net|floatformat:2 }}
             </strong>
           </td>
           <td>—</td>
           <td>
-            {% if devis.est_rentable %}<span style="color: #00ffaa"
-              >BÉNÉFICE</span
-            >{% else %}<span style="color: #ff6b6b">PERTE</span>{% endif %}
+            {% if devis.est_rentable %}
+            <span style="color:#00ffaa">BÉNÉFICE</span>
+            {% else %}
+            <span style="color:#ff6b6b">PERTE</span>
+            {% endif %}
           </td>
         </tr>
       </tbody>
@@ -177,7 +133,7 @@
   </div>
 </div>
 
-<!-- ─── Métriques clés ─── -->
+<!-- Indicateurs Clés -->
 <div class="section-header">
   <i class="fa fa-gauge-high me-2 text-warning"></i>Indicateurs Clés
 </div>
@@ -192,40 +148,28 @@
   <div class="col-6 col-md-3">
     <div class="metric-block">
       <div class="metric-label">Seuil de Rentabilité</div>
-      <div class="metric-value" style="font-size: 1rem">
-        {{ devis.seuil_rentabilite_da|floatformat:0 }} DA
-      </div>
+      <div class="metric-value" style="font-size:1rem">{{ devis.seuil_rentabilite_da|floatformat:0 }} DA</div>
       <div class="metric-formula">CF / Taux MSCV</div>
     </div>
   </div>
   <div class="col-6 col-md-3">
     <div class="metric-block">
       <div class="metric-label">SR en Unités</div>
-      <div class="metric-value">
-        {{ devis.seuil_rentabilite_unites|floatformat:1 }}
-      </div>
+      <div class="metric-value">{{ devis.seuil_rentabilite_unites|floatformat:1 }}</div>
       <div class="metric-formula">CF / (PU – CVU)</div>
     </div>
   </div>
   <div class="col-6 col-md-3">
     <div class="metric-block">
       <div class="metric-label">Point Mort</div>
-      <div class="metric-value">
-        {{ devis.point_mort_jours|floatformat:0 }} j
-      </div>
+      <div class="metric-value">{{ devis.point_mort_jours|floatformat:0 }} j</div>
       <div class="metric-formula">(SR / CA) × 360</div>
     </div>
   </div>
   <div class="col-6 col-md-3">
-    <div
-      class="metric-block"
-      style="border-color:{% if devis.marge_securite >= 0 %}var(--success){% else %}var(--danger){% endif %}"
-    >
+    <div class="metric-block" style="border-color:{% if devis.marge_securite >= 0 %}var(--success){% else %}var(--danger){% endif %}">
       <div class="metric-label">Marge de Sécurité</div>
-      <div
-        class="metric-value"
-        style="color:{% if devis.marge_securite >= 0 %}var(--success){% else %}var(--danger){% endif %}"
-      >
+      <div class="metric-value" style="color:{% if devis.marge_securite >= 0 %}var(--success){% else %}var(--danger){% endif %}">
         {{ devis.marge_securite|floatformat:0 }} DA
       </div>
       <div class="metric-formula">CA – SR</div>
@@ -240,94 +184,43 @@
   </div>
   <div class="col-6 col-md-3">
     <div class="metric-block">
-      <div class="metric-label">Marge Unitaire</div>
-      <div class="metric-value">
-        {{
-        devis.prix_unitaire|add:"-"|add:devis.cout_variable_unit|floatformat:2
-        }} DA
-      </div>
-      <div class="metric-formula">PU – CVU</div>
+      <div class="metric-label">Coût Variable Total</div>
+      <div class="metric-value">{{ devis.cout_variable_total|floatformat:0 }} DA</div>
+      <div class="metric-formula">{{ devis.cout_variable_unit }} × {{ devis.quantite }} unités</div>
     </div>
   </div>
   <div class="col-6 col-md-3">
     <div class="metric-block">
-      <div class="metric-label">Coût Variable %</div>
-      <div class="metric-value">
-        {{ devis.cout_variable_total|floatformat:0 }} DA
+      <div class="metric-label">Résultat Net</div>
+      <div class="metric-value" style="color:{% if devis.est_rentable %}var(--success){% else %}var(--danger){% endif %}">
+        {{ devis.resultat_net|floatformat:0 }} DA
       </div>
-      <div class="metric-formula">
-        {{ devis.cout_variable_unit }} × {{ devis.quantite }} unités
-      </div>
+      <div class="metric-formula">MSCV – CF</div>
     </div>
   </div>
 </div>
 
-<!-- ─── Graphiques ─── -->
+<!-- Graphiques -->
 <div class="row g-3 mb-4 no-print">
   <div class="col-lg-8">
     <div class="data-table p-3">
       <div class="section-header">
-        <i class="fa fa-chart-line me-2 text-accent"></i>Graphique de
-        Rentabilité — Seuil d'Équilibre
+        <i class="fa fa-chart-line me-2"></i>Graphique de Rentabilité
       </div>
       <canvas id="rentaChart" height="90"></canvas>
-      <div
-        class="d-flex gap-3 mt-2 justify-content-center"
-        style="font-size: 0.72rem"
-      >
-        <span
-          ><span
-            style="
-              display: inline-block;
-              width: 12px;
-              height: 3px;
-              background: #1a56ff;
-              margin-right: 4px;
-              vertical-align: middle;
-            "
-          ></span
-          >CA f(x) = PU × x</span
-        >
-        <span
-          ><span
-            style="
-              display: inline-block;
-              width: 12px;
-              height: 3px;
-              background: #ff3d57;
-              margin-right: 4px;
-              vertical-align: middle;
-            "
-          ></span
-          >Coût Total g(x) = CVU×x + CF</span
-        >
-        <span
-          ><span
-            style="
-              display: inline-block;
-              width: 12px;
-              height: 3px;
-              background: #00c07f;
-              margin-right: 4px;
-              vertical-align: middle;
-            "
-          ></span
-          >Seuil de Rentabilité</span
-        >
-      </div>
     </div>
   </div>
   <div class="col-lg-4">
     <div class="data-table p-3 h-100">
       <div class="section-header">
-        <i class="fa fa-chart-bar me-2 text-teal"></i>Répartition des Charges
+        <i class="fa fa-chart-bar me-2"></i>Répartition des Charges
       </div>
       <canvas id="radarChart" height="160"></canvas>
     </div>
   </div>
 </div>
 
-<!-- ─── Simulateur What-If ─── -->
+<!-- Simulateur What-If -->
 <div class="no-print mb-4">
   <div class="section-header">
     <i class="fa fa-sliders me-2 text-warning"></i>Simulateur What-If
@@ -335,36 +228,18 @@
   <div class="sim-panel">
     <div class="row g-3 align-items-end">
       <div class="col-md-5">
-        <label
-          >Prix Unitaire :
-          <strong id="sim_prix_label"
-            >{{ devis.prix_unitaire }} DA</strong
-          ></label
-        >
-        <input
-          type="range"
-          class="form-range mt-1"
-          id="sim_prix"
+        <label>Prix Unitaire : <strong id="sim_prix_label">{{ devis.prix_unitaire }} DA</strong></label>
+        <input type="range" class="form-range mt-1" id="sim_prix"
           min="{{ devis.cout_variable_unit }}"
           max="{{ devis.prix_unitaire|floatformat:0|add:'5000' }}"
-          step="10"
-          value="{{ devis.prix_unitaire }}"
-        />
+          step="10" value="{{ devis.prix_unitaire }}"/>
       </div>
       <div class="col-md-5">
-        <label
-          >Quantité :
-          <strong id="sim_qte_label">{{ devis.quantite }}</strong></label
-        >
-        <input
-          type="range"
-          class="form-range mt-1"
-          id="sim_qte"
+        <label>Quantité : <strong id="sim_qte_label">{{ devis.quantite }}</strong></label>
+        <input type="range" class="form-range mt-1" id="sim_qte"
           min="1"
           max="{{ devis.quantite|floatformat:0|add:'500' }}"
-          step="1"
-          value="{{ devis.quantite }}"
-        />
+          step="1" value="{{ devis.quantite }}"/>
       </div>
       <div class="col-md-2 text-center">
         <button class="btn btn-outline-light btn-sm w-100" onclick="resetSim()">
@@ -372,190 +247,66 @@
         </button>
       </div>
     </div>
-    <hr style="border-color: rgba(255, 255, 255, 0.1); margin: 1rem 0" />
+    <hr style="border-color:rgba(255,255,255,0.1);margin:1rem 0"/>
     <div class="row g-2 text-center" id="sim_results">
       <div class="col-6 col-md-3">
-        <div
-          style="
-            font-size: 0.65rem;
-            color: rgba(255, 255, 255, 0.4);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-          "
-        >
-          CA Simulé
-        </div>
+        <div style="font-size:0.65rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px">CA Simulé</div>
         <div class="sim-result text-white" id="r_ca">—</div>
       </div>
       <div class="col-6 col-md-3">
-        <div
-          style="
-            font-size: 0.65rem;
-            color: rgba(255, 255, 255, 0.4);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-          "
-        >
-          MSCV
-        </div>
-        <div class="sim-result" style="color: #00c2a8" id="r_mscv">—</div>
+        <div style="font-size:0.65rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px">MSCV</div>
+        <div class="sim-result" style="color:#00c2a8" id="r_mscv">—</div>
       </div>
       <div class="col-6 col-md-3">
-        <div
-          style="
-            font-size: 0.65rem;
-            color: rgba(255, 255, 255, 0.4);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-          "
-        >
-          Résultat Net
-        </div>
+        <div style="font-size:0.65rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px">Résultat Net</div>
         <div class="sim-result" id="r_rn">—</div>
       </div>
       <div class="col-6 col-md-3">
-        <div
-          style="
-            font-size: 0.65rem;
-            color: rgba(255, 255, 255, 0.4);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-          "
-        >
-          Seuil Rent. (DA)
-        </div>
-        <div class="sim-result" style="color: #ffb400" id="r_sr">—</div>
+        <div style="font-size:0.65rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px">Seuil Rent. (DA)</div>
+        <div class="sim-result" style="color:#ffb400" id="r_sr">—</div>
       </div>
       <div class="col-6 col-md-3 mt-2">
-        <div
-          style="
-            font-size: 0.65rem;
-            color: rgba(255, 255, 255, 0.4);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-          "
-        >
-          Point Mort
-        </div>
-        <div
-          style="
-            font-family: Syne, sans-serif;
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #fff;
-          "
-          id="r_pm"
-        >
-          —
-        </div>
+        <div style="font-size:0.65rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px">Point Mort</div>
+        <div style="font-family:Syne,sans-serif;font-size:1.1rem;font-weight:700;color:#fff" id="r_pm">—</div>
       </div>
       <div class="col-6 col-md-3 mt-2">
-        <div
-          style="
-            font-size: 0.65rem;
-            color: rgba(255, 255, 255, 0.4);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-          "
-        >
-          Marge Sécurité
-        </div>
-        <div
-          style="
-            font-family: Syne, sans-serif;
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #fff;
-          "
-          id="r_ms"
-        >
-          —
-        </div>
+        <div style="font-size:0.65rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px">Marge Sécurité</div>
+        <div style="font-family:Syne,sans-serif;font-size:1.1rem;font-weight:700;color:#fff" id="r_ms">—</div>
       </div>
       <div class="col-6 col-md-3 mt-2">
-        <div
-          style="
-            font-size: 0.65rem;
-            color: rgba(255, 255, 255, 0.4);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-          "
-        >
-          Taux MSCV
-        </div>
-        <div
-          style="
-            font-family: Syne, sans-serif;
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #fff;
-          "
-          id="r_tmscv"
-        >
-          —
-        </div>
+        <div style="font-size:0.65rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px">Taux MSCV</div>
+        <div style="font-family:Syne,sans-serif;font-size:1.1rem;font-weight:700;color:#fff" id="r_tmscv">—</div>
       </div>
-      <div
-        class="col-6 col-md-3 mt-2 d-flex align-items-center justify-content-center"
-      >
-        <div
-          id="r_badge"
-          class="px-3 py-1 rounded-pill"
-          style="
-            font-family: Syne, sans-serif;
-            font-size: 0.8rem;
-            font-weight: 700;
-          "
-        >
-          —
-        </div>
+      <div class="col-6 col-md-3 mt-2 d-flex align-items-center justify-content-center">
+        <div id="r_badge" class="px-3 py-1 rounded-pill" style="font-family:Syne,sans-serif;font-size:0.8rem;font-weight:700">—</div>
       </div>
     </div>
   </div>
 </div>
 
-{% endblock %} {% block extra_js %}
-<script>
-  const CHART_DATA  = {{ chart_json|safe }};
-  const RADAR_DATA  = {{ radar_json|safe }};
-  const SIM_URL     = "{% url 'simulateur' devis.pk %}";
-  const ORIG_PRIX   = {{ devis.prix_unitaire }};
-  const ORIG_QTE    = {{ devis.quantite }};
+{% endblock %}
 
-  // ── Rentabilité chart ──
-  const rentaCtx = document.getElementById('rentaChart').getContext('2d');
-  const rentaChart = new Chart(rentaCtx, {
+{% block extra_js %}
+<script>
+  const CHART_DATA = {{ chart_json|safe }};
+  const RADAR_DATA = {{ radar_json|safe }};
+  const SIM_URL    = "{% url 'simulateur' devis.pk %}";
+  const ORIG_PRIX  = {{ devis.prix_unitaire }};
+  const ORIG_QTE   = {{ devis.quantite }};
+
+  // Graphique rentabilité
+  const rentaChart = new Chart(document.getElementById('rentaChart'), {
     type: 'line',
     data: {
       labels: CHART_DATA.labels,
       datasets: [
-        {
-          label: 'CA f(x)',
-          data: CHART_DATA.ca,
-          borderColor: '#1a56ff',
-          backgroundColor: 'rgba(26,86,255,.05)',
-          borderWidth: 2,
-          pointRadius: 0,
-          fill: false,
-        },
-        {
-          label: 'Coût Total g(x)',
-          data: CHART_DATA.ct,
-          borderColor: '#ff3d57',
-          backgroundColor: 'rgba(255,61,87,.05)',
-          borderWidth: 2,
-          pointRadius: 0,
-          fill: false,
-        }
+        { label: 'CA f(x)', data: CHART_DATA.ca, borderColor: '#1a56ff', borderWidth: 2, pointRadius: 0, fill: false },
+        { label: 'Coût Total g(x)', data: CHART_DATA.ct, borderColor: '#ff3d57', borderWidth: 2, pointRadius: 0, fill: false }
       ]
     },
     options: {
       responsive: true,
-      interaction: { intersect: false, mode: 'index' },
-      plugins: {
-        legend: { display: false },
-        annotation: {}
-      },
+      plugins: { legend: { display: false } },
       scales: {
         x: { title: { display: true, text: 'Quantité (unités)' } },
         y: { title: { display: true, text: 'Montant (DA)' } }
@@ -563,20 +314,17 @@
     }
   });
 
-  // SR vertical line drawn as dataset
   rentaChart.data.datasets.push({
     label: 'Seuil de Rentabilité',
-    data: CHART_DATA.labels.map(x => (Math.abs(x - CHART_DATA.sr_x) < (CHART_DATA.labels[1] - CHART_DATA.labels[0]) * 0.6) ? CHART_DATA.sr_y : null),
-    borderColor: '#00c07f',
-    borderWidth: 2,
-    borderDash: [6, 3],
-    pointRadius: 6,
-    pointBackgroundColor: '#00c07f',
-    fill: false,
+    data: CHART_DATA.labels.map(x =>
+      (Math.abs(x - CHART_DATA.sr_x) < (CHART_DATA.labels[1] - CHART_DATA.labels[0]) * 0.6) ? CHART_DATA.sr_y : null
+    ),
+    borderColor: '#00c07f', borderWidth: 2, borderDash: [6,3],
+    pointRadius: 6, pointBackgroundColor: '#00c07f', fill: false,
   });
   rentaChart.update();
 
-  // ── Radar / Bar chart ──
+  // Graphique répartition
   new Chart(document.getElementById('radarChart'), {
     type: 'bar',
     data: {
@@ -587,14 +335,10 @@
         borderRadius: 6,
       }]
     },
-    options: {
-      indexAxis: 'y',
-      plugins: { legend: { display: false } },
-      scales: { x: { ticks: { font: { size: 9 } } } }
-    }
+    options: { indexAxis: 'y', plugins: { legend: { display: false } } }
   });
 
-  // ── Simulateur ──
+  // Simulateur
   let debounce;
   function runSim() {
     const prix = document.getElementById('sim_prix').value;
@@ -606,7 +350,7 @@
       fetch(`${SIM_URL}?prix=${prix}&quantite=${qte}`)
         .then(r => r.json())
         .then(d => {
-          const fmt = n => parseFloat(n).toLocaleString('fr-DZ', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+          const fmt = n => parseFloat(n).toLocaleString('fr-DZ', {minimumFractionDigits:2, maximumFractionDigits:2});
           document.getElementById('r_ca').textContent    = fmt(d.ca) + ' DA';
           document.getElementById('r_mscv').textContent  = fmt(d.mscv) + ' DA';
           document.getElementById('r_rn').textContent    = (d.rn >= 0 ? '+' : '') + fmt(d.rn) + ' DA';
@@ -631,6 +375,6 @@
 
   document.getElementById('sim_prix').addEventListener('input', runSim);
   document.getElementById('sim_qte').addEventListener('input', runSim);
-  runSim(); // init
+  runSim();
 </script>
 {% endblock %}

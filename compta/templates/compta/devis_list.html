@@ -1,26 +1,28 @@
-{% extends 'compta/base.html' %} {% block title %}Liste des Devis{% endblock %}
-{% block page_title %}Liste des Devis{% endblock %} {% block breadcrumb %}
+{% extends 'compta/base.html' %}
+{% block title %}Liste des Devis{% endblock %}
+{% block page_title %}Liste des Devis{% endblock %}
+{% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
 <li class="breadcrumb-item active">Devis</li>
-{% endblock %} {% block content %}
+{% endblock %}
+{% block content %}
 
 <!-- Stats rapides -->
 <div class="row g-2 mb-3">
-  {% for d in devis_list %}{% if forloop.first %}{% endif %}{% endfor %}
   <div class="col-auto">
-    <span class="badge bg-primary py-2 px-3" style="font-size: 0.8rem">
+    <span class="badge bg-primary py-2 px-3" style="font-size:0.8rem">
       <i class="fa fa-list me-1"></i>{{ devis_list|length }} devis
     </span>
   </div>
   <div class="col-auto">
-    <a href="{% url 'export_csv' %}" class="btn btn-sm btn-outline-success">
-      <i class="fa fa-file-csv me-1"></i>Exporter CSV
+    <a href="{% url 'export_excel' %}" class="btn btn-sm btn-outline-success">
+      <i class="fa fa-file-csv me-1"></i>Exporter Excel
     </a>
   </div>
   <div class="col-auto ms-auto">
-    <a href="{% url 'devis_create' %}" class="btn btn-primary btn-sm"
-      ><i class="fa fa-plus me-1"></i>Nouveau Devis</a
-    >
+    <a href="{% url 'devis_create' %}" class="btn btn-primary btn-sm">
+      <i class="fa fa-plus me-1"></i>Nouveau Devis
+    </a>
   </div>
 </div>
 
@@ -28,101 +30,39 @@
 <div class="data-table p-3 mb-3 no-print">
   <form method="get" class="row g-2 align-items-end">
     <div class="col-md-4">
-      <label
-        class="form-label"
-        style="
-          font-size: 0.72rem;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-          color: var(--muted);
-        "
-        >Recherche</label
-      >
-      <input
-        type="search"
-        name="q"
-        value="{{ q }}"
-        class="form-control form-control-sm"
-        placeholder="Client, produit, N°..."
-      />
+      <label class="form-label" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Recherche</label>
+      <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Client, produit, N°..."/>
     </div>
     <div class="col-md-3">
-      <label
-        class="form-label"
-        style="
-          font-size: 0.72rem;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-          color: var(--muted);
-        "
-        >Statut</label
-      >
+      <label class="form-label" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Statut</label>
       <select name="statut" class="form-select form-select-sm">
         <option value="">Tous les statuts</option>
-        <option
-          value="brouillon"
-          {%
-          if
-          statut=""
-          ="brouillon"
-          %}selected{%
-          endif
-          %}
-        >
-          Brouillon
-        </option>
-        <option value="envoye" {% if statut="" ="envoye" %}selected{% endif %}>
-          Envoyé
-        </option>
-        <option
-          value="accepte"
-          {%
-          if
-          statut=""
-          ="accepte"
-          %}selected{%
-          endif
-          %}
-        >
-          Accepté
-        </option>
-        <option value="refuse" {% if statut="" ="refuse" %}selected{% endif %}>
-          Refusé
-        </option>
+        <option value="brouillon" {% if statut == "brouillon" %}selected{% endif %}>Brouillon</option>
+        <option value="envoye"    {% if statut == "envoye"    %}selected{% endif %}>Envoyé</option>
+        <option value="accepte"   {% if statut == "accepte"   %}selected{% endif %}>Accepté</option>
+        <option value="refuse"    {% if statut == "refuse"    %}selected{% endif %}>Refusé</option>
       </select>
     </div>
     <div class="col-md-3">
-      <label
-        class="form-label"
-        style="
-          font-size: 0.72rem;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-          color: var(--muted);
-        "
-        >Rentabilité</label
-      >
+      <label class="form-label" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Rentabilité</label>
       <select name="rent" class="form-select form-select-sm">
         <option value="">Tous</option>
-        <option value="oui" {% if rent="" ="oui" %}selected{% endif %}>
-          Rentables uniquement
-        </option>
-        <option value="non" {% if rent="" ="non" %}selected{% endif %}>
-          Non rentables uniquement
-        </option>
+        <option value="oui" {% if rent == "oui" %}selected{% endif %}>Rentables uniquement</option>
+        <option value="non" {% if rent == "non" %}selected{% endif %}>Non rentables uniquement</option>
       </select>
     </div>
     <div class="col-md-2 d-flex gap-1">
       <button class="btn btn-primary btn-sm flex-grow-1">
         <i class="fa fa-filter me-1"></i>Filtrer
       </button>
-      <a href="{% url 'devis_list' %}" class="btn btn-outline-secondary btn-sm"
-        ><i class="fa fa-xmark"></i
-      ></a>
+      <a href="{% url 'devis_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fa fa-xmark"></i>
+      </a>
     </div>
   </form>
 </div>
 
+<!-- Tableau -->
 <div class="data-table">
   <div class="table-responsive">
     <table class="table table-hover mb-0">
@@ -144,66 +84,34 @@
         {% for d in devis_list %}
         <tr>
           <td>
-            <code>{{ d.numero }}</code><br /><small class="text-muted"
-              >{{ d.date_creation|date:"d/m/Y" }}</small
-            >
+            <code>{{ d.numero }}</code><br/>
+            <small class="text-muted">{{ d.date_creation|date:"d/m/Y" }}</small>
           </td>
           <td><strong>{{ d.client }}</strong></td>
-          <td style="font-size: 0.82rem">{{ d.produit|truncatechars:30 }}</td>
+          <td style="font-size:0.82rem">{{ d.produit|truncatechars:30 }}</td>
           <td class="text-end">{{ d.ca|floatformat:0 }}</td>
           <td class="text-end">
-            <span style="font-size: 0.8rem">{{ d.mscv|floatformat:0 }}</span>
-            <br /><small class="text-muted"
-              >{{ d.taux_mscv|floatformat:1 }}%</small
-            >
+            <span style="font-size:0.8rem">{{ d.mscv|floatformat:0 }}</span><br/>
+            <small class="text-muted">{{ d.taux_mscv|floatformat:1 }}%</small>
           </td>
           <td class="text-end">
-            <span
-              class="{% if d.est_rentable %}badge-rentable{% else %}badge-non-rentable{% endif %}"
-            >
-              {% if d.est_rentable %}+{% endif %}{{ d.resultat_net|floatformat:0
-              }}
+            <span class="{% if d.est_rentable %}badge-rentable{% else %}badge-non-rentable{% endif %}">
+              {% if d.est_rentable %}+{% endif %}{{ d.resultat_net|floatformat:0 }}
             </span>
           </td>
-          <td class="text-end" style="font-size: 0.8rem">
-            {{ d.seuil_rentabilite_da|floatformat:0 }}
-          </td>
-          <td class="text-end" style="font-size: 0.8rem">
-            <span
-              style="color:{% if d.indice_securite >= 20 %}var(--success){% elif d.indice_securite >= 0 %}var(--warning){% else %}var(--danger){% endif %}"
-            >
+          <td class="text-end" style="font-size:0.8rem">{{ d.seuil_rentabilite_da|floatformat:0 }}</td>
+          <td class="text-end" style="font-size:0.8rem">
+            <span style="color:{% if d.indice_securite >= 20 %}var(--success){% elif d.indice_securite >= 0 %}var(--warning){% else %}var(--danger){% endif %}">
               {{ d.indice_securite|floatformat:1 }}%
             </span>
           </td>
-          <td>
-            <span class="badge bg-secondary">{{ d.get_statut_display }}</span>
-          </td>
+          <td><span class="badge bg-secondary">{{ d.get_statut_display }}</span></td>
           <td>
             <div class="d-flex gap-1">
-              <a
-                href="{% url 'devis_detail' d.pk %}"
-                class="btn btn-sm btn-outline-primary"
-                title="Voir"
-                ><i class="fa fa-eye"></i
-              ></a>
-              <a
-                href="{% url 'devis_update' d.pk %}"
-                class="btn btn-sm btn-outline-secondary"
-                title="Modifier"
-                ><i class="fa fa-pen"></i
-              ></a>
-              <a
-                href="{% url 'devis_dupliquer' d.pk %}"
-                class="btn btn-sm btn-outline-info"
-                title="Dupliquer"
-                ><i class="fa fa-copy"></i
-              ></a>
-              <a
-                href="{% url 'devis_delete' d.pk %}"
-                class="btn btn-sm btn-outline-danger"
-                title="Supprimer"
-                ><i class="fa fa-trash"></i
-              ></a>
+              <a href="{% url 'devis_detail' d.pk %}" class="btn btn-sm btn-outline-primary" title="Voir"><i class="fa fa-eye"></i></a>
+              <a href="{% url 'devis_update' d.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier"><i class="fa fa-pen"></i></a>
+              <a href="{% url 'devis_dupliquer' d.pk %}" class="btn btn-sm btn-outline-info" title="Dupliquer"><i class="fa fa-copy"></i></a>
+              <a href="{% url 'devis_delete' d.pk %}" class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="fa fa-trash"></i></a>
             </div>
           </td>
         </tr>

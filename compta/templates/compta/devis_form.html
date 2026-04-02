@@ -1,10 +1,17 @@
-{% extends 'compta/base.html' %} {% load crispy_forms_tags %} {% block title
-%}{{ titre }}{% endblock %} {% block page_title %}{{ titre }}{% endblock %} {%
-block breadcrumb %}
+{% extends 'compta/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block page_title %}{{ titre }}{% endblock %}
+
+{% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
 <li class="breadcrumb-item"><a href="{% url 'devis_list' %}">Devis</a></li>
 <li class="breadcrumb-item active">{{ titre }}</li>
-{% endblock %} {% block content %}
+{% endblock %}
+
+{% block content %}
 <div class="row justify-content-center">
   <div class="col-lg-8">
     <div class="data-table p-4">
