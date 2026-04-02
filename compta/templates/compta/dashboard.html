@@ -1,0 +1,172 @@
+{% extends 'compta/base.html' %} {% block title %}Tableau de Bord{% endblock %}
+{% block page_title %}Tableau de Bord{% endblock %} {% block breadcrumb %}
+<li class="breadcrumb-item active">Dashboard</li>
+{% endblock %} {% block content %}
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon blue"><i class="fa fa-file-invoice"></i></div>
+      <div>
+        <div class="kpi-value">{{ total }}</div>
+        <div class="kpi-label">Total Devis</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon green"><i class="fa fa-circle-check"></i></div>
+      <div>
+        <div class="kpi-value">{{ rentables }}</div>
+        <div class="kpi-label">Rentables</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon teal"><i class="fa fa-money-bill-trend-up"></i></div>
+      <div>
+        <div class="kpi-value">{{ ca_total|floatformat:0 }}</div>
+        <div class="kpi-label">CA Total (DA)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon {% if rn_total >= 0 %}green{% else %}red{% endif %}">
+        <i
+          class="fa fa-{% if rn_total >= 0 %}arrow-trend-up{% else %}arrow-trend-down{% endif %}"
+        ></i>
+      </div>
+      <div>
+        <div class="kpi-value">{{ rn_total|floatformat:0 }}</div>
+        <div class="kpi-label">Résultat Net (DA)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="data-table p-3">
+      <div class="section-header">
+        <i class="fa fa-chart-bar me-2 text-primary"></i>Comparaison des Devis
+      </div>
+      <canvas id="barChart" height="100"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="data-table p-3 h-100 d-flex flex-column">
+      <div class="section-header">
+        <i class="fa fa-chart-pie me-2 text-success"></i>Taux de Rentabilité
+      </div>
+      <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+        <canvas id="doughnutChart" style="max-height: 180px"></canvas>
+      </div>
+      <div class="text-center mt-2">
+        <small class="text-muted">
+          <span class="badge bg-success">{{ rentables }} rentables</span>
+          <span class="badge bg-danger ms-1"
+            >{{ non_rentables }} non rentables</span
+          >
+        </small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Devis -->
+<div class="data-table">
+  <div class="d-flex align-items-center justify-content-between p-3 pb-0">
+    <div class="section-header mb-0">
+      <i class="fa fa-clock-rotate-left me-2 text-warning"></i>Derniers Devis
+    </div>
+    <a href="{% url 'devis_list' %}" class="btn btn-sm btn-outline-secondary"
+      >Voir tout</a
+    >
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>N°</th>
+          <th>Client</th>
+          <th>Produit</th>
+          <th>CA (DA)</th>
+          <th>Résultat</th>
+          <th>Statut</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in recents %}
+        <tr>
+          <td><code>{{ d.numero }}</code></td>
+          <td>{{ d.client }}</td>
+          <td>{{ d.produit }}</td>
+          <td>{{ d.ca|floatformat:2 }}</td>
+          <td>
+            <span
+              class="{% if d.est_rentable %}badge-rentable{% else %}badge-non-rentable{% endif %}"
+            >
+              {{ d.resultat_net|floatformat:2 }} DA
+            </span>
+          </td>
+          <td>
+            <span class="badge bg-secondary">{{ d.get_statut_display }}</span>
+          </td>
+          <td>
+            <a
+              href="{% url 'devis_detail' d.pk %}"
+              class="btn btn-xs btn-outline-primary btn-sm"
+              ><i class="fa fa-eye"></i
+            ></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">
+            Aucun devis enregistré.
+            <a href="{% url 'devis_create' %}">Créer le premier</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %} {% block extra_js %}
+<script>
+  const LABELS = {{ bar_labels|safe }};
+  const CA     = {{ bar_ca|safe }};
+  const MSCV   = {{ bar_mscv|safe }};
+  const RN     = {{ bar_rn|safe }};
+
+  // Bar Chart
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label: 'CA', data: CA,   backgroundColor: 'rgba(26,86,255,.7)' },
+        { label: 'MSCV', data: MSCV, backgroundColor: 'rgba(0,194,168,.7)' },
+        { label: 'Résultat Net', data: RN, backgroundColor: RN.map(v => v >= 0 ? 'rgba(0,192,127,.7)' : 'rgba(255,61,87,.7)') },
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Doughnut
+  new Chart(document.getElementById('doughnutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Rentables', 'Non Rentables'],
+      datasets: [{ data: [{{ rentables }}, {{ non_rentables }}], backgroundColor: ['#00c07f','#ff3d57'], borderWidth: 0 }]
+    },
+    options: { cutout: '72%', plugins: { legend: { display: false } } }
+  });
+</script>
+{% endblock %}

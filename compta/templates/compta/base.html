@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      {% block title %}AnalytiCA{% endblock %} | Comptabilité Analytique
+    </title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #0d0f14;
+        --surface: #f4f5f7;
+        --card: #ffffff;
+        --accent: #1a56ff;
+        --accent2: #00c2a8;
+        --danger: #ff3d57;
+        --success: #00c07f;
+        --warning: #ffb400;
+        --border: #e2e4ea;
+        --muted: #6b7280;
+        --sidebar-w: 240px;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "DM Mono", monospace;
+        background: var(--surface);
+        color: var(--ink);
+        min-height: 100vh;
+        display: flex;
+      }
+
+      /* ── Sidebar ── */
+      #sidebar {
+        width: var(--sidebar-w);
+        min-height: 100vh;
+        background: var(--ink);
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 100;
+        transition: transform 0.3s;
+      }
+      .sidebar-brand {
+        padding: 1.5rem 1.25rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .sidebar-brand .logo-mark {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.4rem;
+        color: #fff;
+        letter-spacing: -1px;
+      }
+      .sidebar-brand .logo-mark span {
+        color: var(--accent2);
+      }
+      .sidebar-brand small {
+        color: var(--muted);
+        font-size: 0.65rem;
+        display: block;
+        margin-top: 2px;
+      }
+
+      .sidebar-nav {
+        flex: 1;
+        padding: 1rem 0;
+      }
+      .nav-section-label {
+        font-size: 0.6rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: rgba(255, 255, 255, 0.25);
+        padding: 0.75rem 1.25rem 0.25rem;
+      }
+      .sidebar-nav .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6rem 1.25rem;
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.8rem;
+        text-decoration: none;
+        transition: all 0.15s;
+        border-left: 3px solid transparent;
+      }
+      .sidebar-nav .nav-link:hover,
+      .sidebar-nav .nav-link.active {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.05);
+        border-left-color: var(--accent2);
+      }
+      .sidebar-nav .nav-link i {
+        width: 16px;
+        text-align: center;
+        font-size: 0.85rem;
+      }
+      .sidebar-footer {
+        padding: 1rem 1.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.3);
+        font-size: 0.7rem;
+      }
+
+      /* ── Main layout ── */
+      #main {
+        margin-left: var(--sidebar-w);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      .topbar {
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: 0.875rem 1.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+      .topbar .page-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--ink);
+      }
+      .topbar .breadcrumb {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin: 0;
+      }
+      .content {
+        padding: 1.75rem;
+        flex: 1;
+      }
+
+      /* ── KPI Cards ── */
+      .kpi-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: box-shadow 0.2s;
+      }
+      .kpi-card:hover {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+      }
+      .kpi-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+      }
+      .kpi-icon.blue {
+        background: rgba(26, 86, 255, 0.1);
+        color: var(--accent);
+      }
+      .kpi-icon.teal {
+        background: rgba(0, 194, 168, 0.1);
+        color: var(--accent2);
+      }
+      .kpi-icon.green {
+        background: rgba(0, 192, 127, 0.1);
+        color: var(--success);
+      }
+      .kpi-icon.red {
+        background: rgba(255, 61, 87, 0.1);
+        color: var(--danger);
+      }
+      .kpi-icon.orange {
+        background: rgba(255, 180, 0, 0.12);
+        color: var(--warning);
+      }
+      .kpi-value {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 1.5rem;
+        line-height: 1;
+        color: var(--ink);
+      }
+      .kpi-label {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      /* ── Data table ── */
+      .data-table {
+        background: var(--card);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+      .data-table table {
+        margin: 0;
+      }
+      .data-table thead th {
+        background: #f8f9fc;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--muted);
+        font-weight: 500;
+        padding: 0.75rem 1rem;
+      }
+      .data-table tbody td {
+        padding: 0.75rem 1rem;
+        font-size: 0.82rem;
+        vertical-align: middle;
+        border-color: var(--border);
+      }
+      .data-table tbody tr:hover {
+        background: #fafbff;
+      }
+
+      /* ── Metric blocks ── */
+      .metric-block {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+      }
+      .metric-block .metric-label {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--muted);
+      }
+      .metric-block .metric-value {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 1.3rem;
+        color: var(--ink);
+        margin-top: 2px;
+      }
+      .metric-block .metric-formula {
+        font-size: 0.65rem;
+        color: var(--muted);
+        margin-top: 4px;
+        border-top: 1px solid var(--border);
+        padding-top: 4px;
+      }
+
+      /* ── Section header ── */
+      .section-header {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--ink);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--border);
+      }
+
+      /* ── Badges ── */
+      .badge-rentable {
+        background: rgba(0, 192, 127, 0.12);
+        color: var(--success);
+        font-size: 0.7rem;
+        padding: 0.3em 0.7em;
+        border-radius: 20px;
+        font-weight: 600;
+      }
+      .badge-non-rentable {
+        background: rgba(255, 61, 87, 0.1);
+        color: var(--danger);
+        font-size: 0.7rem;
+        padding: 0.3em 0.7em;
+        border-radius: 20px;
+        font-weight: 600;
+      }
+
+      /* ── Print ── */
+      @media print {
+        #sidebar,
+        .topbar,
+        .no-print {
+          display: none !important;
+        }
+        #main {
+          margin-left: 0 !important;
+        }
+        .content {
+          padding: 0 !important;
+        }
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 768px) {
+        #sidebar {
+          transform: translateX(-100%);
+        }
+        #sidebar.show {
+          transform: translateX(0);
+        }
+        #main {
+          margin-left: 0;
+        }
+      }
+
+      /* ── Simulator panel ── */
+      .sim-panel {
+        background: linear-gradient(135deg, #0d0f14 0%, #1a1f2e 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        color: #fff;
+      }
+      .sim-panel label {
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.5);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .sim-panel .form-range::-webkit-slider-thumb {
+        background: var(--accent2);
+      }
+      .sim-result {
+        font-family: "Syne", sans-serif;
+        font-size: 1.6rem;
+        font-weight: 800;
+      }
+
+      /* ── Tableau différentiel ── */
+      .diff-table td:last-child {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        text-align: right;
+      }
+      .diff-total {
+        background: var(--ink) !important;
+        color: #fff !important;
+      }
+      .diff-total td {
+        color: #fff !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <nav id="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-mark">Analyti<span>CA</span></div>
+        <small>Comptabilité Analytique</small>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section-label">Navigation</div>
+        <a
+          href="{% url 'dashboard' %}"
+          class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+        >
+          <i class="fa fa-chart-pie"></i> Tableau de Bord
+        </a>
+        <a
+          href="{% url 'devis_list' %}"
+          class="nav-link {% if 'devis' in request.resolver_match.url_name %}active{% endif %}"
+        >
+          <i class="fa fa-file-invoice"></i> Devis
+        </a>
+        <a href="{% url 'devis_create' %}" class="nav-link">
+          <i class="fa fa-plus-circle"></i> Nouveau Devis
+        </a>
+        <div class="nav-section-label mt-2">Analyse</div>
+        <a
+          href="{% url 'analyse' %}"
+          class="nav-link {% if request.resolver_match.url_name == 'analyse' %}active{% endif %}"
+        >
+          <i class="fa fa-magnifying-glass-chart"></i> Analyse Comparative
+        </a>
+        <a href="{% url 'export_csv' %}" class="nav-link">
+          <i class="fa fa-file-csv"></i> Exporter CSV
+        </a>
+        <div class="nav-section-label mt-2">Admin</div>
+        <a href="/admin/" class="nav-link">
+          <i class="fa fa-cog"></i> Administration
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <i class="fa fa-shield-halved me-1"></i> Direct Costing v1.0
+      </div>
+    </nav>
+
+    <!-- Main -->
+    <div id="main">
+      <div class="topbar">
+        <div>
+          <div class="page-title">
+            {% block page_title %}AnalytiCA{% endblock %}
+          </div>
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              {% block breadcrumb %}
+              <li class="breadcrumb-item active">Accueil</li>
+              {% endblock %}
+            </ol>
+          </nav>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button
+            class="btn btn-sm btn-primary d-md-none"
+            onclick="
+              document.getElementById('sidebar').classList.toggle('show')
+            "
+          >
+            <i class="fa fa-bars"></i>
+          </button>
+          <a
+            href="{% url 'devis_create' %}"
+            class="btn btn-sm btn-primary no-print"
+          >
+            <i class="fa fa-plus me-1"></i>Nouveau
+          </a>
+        </div>
+      </div>
+
+      <div class="content">
+        {% for message in messages %}
+        <div
+          class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show mb-3 no-print"
+          role="alert"
+        >
+          {{ message }}
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+          ></button>
+        </div>
+        {% endfor %} {% block content %}{% endblock %}
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>
