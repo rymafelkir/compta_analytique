@@ -4,7 +4,11 @@ Insère 10 devis de démonstration variés pour tester l'application.
 """
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from compta.models import Devis
+from compta.models import (
+    Devis, CentreAnalyse, Compte, ChargeIndirecte,
+    MatierePremiere, MainOeuvre, Produit, FicheTechniqueLigne,
+    CommandeClient, CommandeLigne,
+)
 from decimal import Decimal
 import datetime
 
@@ -140,3 +144,44 @@ class Command(BaseCommand):
             created += 1
 
         self.stdout.write(self.style.SUCCESS(f'\n✔ {created} devis de démonstration chargés avec succès.'))
+
+        # Chargement plan de comptes SCF (Classes 1 à 7) + centres d'analyse + charges
+        centres = {
+            'Atelier A': CentreAnalyse.objects.get_or_create(nom='Atelier A')[0],
+            'Administration': CentreAnalyse.objects.get_or_create(nom='Administration')[0],
+        }
+
+        comptes = [
+            ('101', 'Capital social', 1, 'neutre'),
+            ('602', 'Achat matières premières', 6, 'variable'),
+            ('606', 'Achats non stockés', 6, 'variable'),
+            ('615', 'Entretien et réparations', 6, 'fixe'),
+            ('613', 'Impôts et taxes', 6, 'fixe'),
+            ('701', 'Ventes de produits finis', 7, 'neutre'),
+        ]
+        for code, libelle, classe, nature in comptes:
+            Compte.objects.get_or_create(code=code, defaults={
+                'libelle': libelle,
+                'classe': classe,
+                'type_charge': nature,
+                'centre_analyse': centres['Administration'] if classe == 6 else None,
+            })
+
+        ChargeIndirecte.objects.get_or_create(libelle='Loyer', defaults={'montant': 120000, 'nature': 'fixe', 'centre_analyse': centres['Administration']})
+        ChargeIndirecte.objects.get_or_create(libelle='Électricité', defaults={'montant': 45000, 'nature': 'variable', 'centre_analyse': centres['Atelier A']})
+
+        mp1 = MatierePremiere.objects.get_or_create(reference='MP-001', defaults={'nom': 'Acier', 'cout_unitaire': 2.1, 'unite': 'kg'})[0]
+        mp2 = MatierePremiere.objects.get_or_create(reference='MP-002', defaults={'nom': 'Ciment', 'cout_unitaire': 82, 'unite': 'sac'})[0]
+        mod = MainOeuvre.objects.get_or_create(description='Ouvrier polyvalent', defaults={'taux_horaire': 650, 'centre_analyse': centres['Atelier A']})[0]
+
+        p = Produit.objects.filter(reference='P-100').first()
+        if not p:
+            p = Produit.objects.create(reference='P-100', nom='Module Industriel', prix_vente_propose=18000, temps_mod_heures=2.5)
+        FicheTechniqueLigne.objects.get_or_create(produit=p, matiere=mp1, defaults={'quantite': 12})
+        FicheTechniqueLigne.objects.get_or_create(produit=p, matiere=mp2, defaults={'quantite': 0.4})
+
+        # simulation commande
+        commande = CommandeClient.objects.create(client='Client Démo', charges_fixes=250000)
+        CommandeLigne.objects.create(commande=commande, produit=p, quantite=10, prix_vente_unitaire=22000)
+
+        self.stdout.write(self.style.SUCCESS('✔ Données SCF (comptes, charges, produits, commandes) initialisées.'))

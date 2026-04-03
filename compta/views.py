@@ -13,8 +13,15 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
-from .models import Devis
-from .forms import DevisForm
+from .models import (
+    Devis, CentreAnalyse, Compte, ChargeIndirecte, MatierePremiere,
+    MainOeuvre, Produit, FicheTechniqueLigne, CommandeClient, CommandeLigne,
+)
+from .forms import (
+    DevisForm, ProduitForm, FicheTechniqueLigneForm, CommandeClientForm,
+    CommandeLigneForm, MatierePremiereForm, MainOeuvreForm, ChargeIndirecteForm,
+    CompteForm, CentreAnalyseForm,
+)
 
 
 # ── Dashboard ────────────────────────────────────────────────────────────────
@@ -117,6 +124,7 @@ def simulateur(request, pk):
     try:
         nouveau_prix = Decimal(request.GET.get('prix', devis.prix_unitaire))
         nouvelle_qte = Decimal(request.GET.get('quantite', devis.quantite))
+        nouvelles_cf = Decimal(request.GET.get('charges_fixes', devis.charges_fixes))
     except Exception:
         return JsonResponse({'error': 'Paramètre invalide'}, status=400)
 
@@ -124,11 +132,13 @@ def simulateur(request, pk):
     cv    = devis.cout_variable_unit * nouvelle_qte
     mscv  = ca - cv
     tmscv = float(mscv / ca * 100) if ca else 0
-    rn    = mscv - devis.charges_fixes
-    sr_da   = float(devis.charges_fixes) / (tmscv / 100) if tmscv else 0
-    sr_unit = float(devis.charges_fixes) / float(nouveau_prix - devis.cout_variable_unit) if (nouveau_prix - devis.cout_variable_unit) else 0
+    rn    = mscv - nouvelles_cf
+    sr_da   = float(nouvelles_cf) / (tmscv / 100) if tmscv else 0
+    sr_unit = float(nouvelles_cf) / float(nouveau_prix - devis.cout_variable_unit) if (nouveau_prix - devis.cout_variable_unit) else 0
     pm    = (sr_da / float(ca) * 360) if ca else 0
     ms    = float(ca) - sr_da
+    is_pct = (ms / float(ca) * 100) if ca else 0
+    levier = float(mscv) / float(rn) if rn else 0
 
     return JsonResponse({
         'ca':      round(float(ca), 2),
@@ -140,8 +150,129 @@ def simulateur(request, pk):
         'sr_unit': round(sr_unit, 2),
         'pm':      round(pm, 1),
         'ms':      round(ms, 2),
+        'is':      round(is_pct, 1),
+        'levier': round(levier, 2),
         'rentable': float(rn) > 0,
     })
+
+
+def simulateur_commande(request, pk):
+    commande = get_object_or_404(CommandeClient, pk=pk)
+    try:
+        variation_prix_pct = float(request.GET.get('prix_pct', 0))
+        variation_qte_pct = float(request.GET.get('qte_pct', 0))
+        variation_cf_pct = float(request.GET.get('cf_pct', 0))
+    except Exception:
+        return JsonResponse({'error': 'Paramètre invalide'}, status=400)
+
+    # Calculs actuels
+    ca_actuel = float(commande.ca)
+    cv_actuel = float(commande.cv)
+    mscv_actuel = float(commande.mscv)
+    rn_actuel = float(commande.resultat_net)
+    sr_actuel = float(commande.seuil_rentabilite_da)
+    is_actuel = float(commande.indice_securite)
+    levier_actuel = float(commande.levier_operationnel)
+
+    # Simulé
+    ca_sim = ca_actuel * (1 + variation_prix_pct / 100) * (1 + variation_qte_pct / 100)
+    cv_sim = cv_actuel * (1 + variation_qte_pct / 100)
+    cf_sim = float(commande.cf_total) * (1 + variation_cf_pct / 100)
+    mscv_sim = ca_sim - cv_sim
+    rn_sim = mscv_sim - cf_sim
+    sr_sim = cf_sim / (mscv_sim / ca_sim) if ca_sim else 0
+    ms_sim = ca_sim - sr_sim
+    is_sim = (ms_sim / ca_sim * 100) if ca_sim else 0
+    levier_sim = mscv_sim / rn_sim if rn_sim else 0
+
+    return JsonResponse({
+        'actuel': {
+            'ca': round(ca_actuel, 2), 'cv': round(cv_actuel, 2), 'mscv': round(mscv_actuel, 2),
+            'rn': round(rn_actuel, 2), 'sr': round(sr_actuel, 2), 'is': round(is_actuel, 1),
+            'levier': round(levier_actuel, 2),
+        },
+        'simule': {
+            'ca': round(ca_sim, 2), 'cv': round(cv_sim, 2), 'mscv': round(mscv_sim, 2),
+            'rn': round(rn_sim, 2), 'sr': round(sr_sim, 2), 'is': round(is_sim, 1),
+            'levier': round(levier_sim, 2),
+        },
+    })
+
+
+# ── Plan de Comptes SCF ───────────────────────────────────────────────────────
+
+def comptes_list(request):
+    comptes = Compte.objects.all()
+    return render(request, 'compta/comptes_list.html', {'comptes': comptes})
+
+
+def comptes_create(request):
+    form = CompteForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, '✅ Compte créé.')
+        return redirect('comptes_list')
+    return render(request, 'compta/comptes_form.html', {'form': form, 'titre': 'Nouveau Compte'})
+
+
+def comptes_update(request, pk):
+    compte = get_object_or_404(Compte, pk=pk)
+    form = CompteForm(request.POST or None, instance=compte)
+    if form.is_valid():
+        form.save()
+        messages.success(request, '✅ Compte mis à jour.')
+        return redirect('comptes_list')
+    return render(request, 'compta/comptes_form.html', {'form': form, 'titre': f'Modifier {compte}'})
+
+
+def comptes_delete(request, pk):
+    compte = get_object_or_404(Compte, pk=pk)
+    if request.method == 'POST':
+        compte.delete()
+        messages.warning(request, f'🗑️ Compte {compte} supprimé.')
+        return redirect('comptes_list')
+    return render(request, 'compta/comptes_confirm_delete.html', {'compte': compte})
+
+
+# ── Produits et Fiche Technique ───────────────────────────────────────────────
+
+def produits_list(request):
+    produits = Produit.objects.all()
+    return render(request, 'compta/produits_list.html', {'produits': produits})
+
+
+def produits_detail(request, pk):
+    produit = get_object_or_404(Produit, pk=pk)
+    fiche = produit.fichetechniqueligne_set.all()
+    return render(request, 'compta/produits_detail.html', {'produit': produit, 'fiche': fiche})
+
+
+def produits_create(request):
+    form = ProduitForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, '✅ Produit créé.')
+        return redirect('produits_list')
+    return render(request, 'compta/produits_form.html', {'form': form, 'titre': 'Nouveau Produit'})
+
+
+def produits_update(request, pk):
+    produit = get_object_or_404(Produit, pk=pk)
+    form = ProduitForm(request.POST or None, instance=produit)
+    if form.is_valid():
+        form.save()
+        messages.success(request, '✅ Produit mis à jour.')
+        return redirect('produits_detail', pk=produit.pk)
+    return render(request, 'compta/produits_form.html', {'form': form, 'titre': f'Modifier {produit}'})
+
+
+def produits_delete(request, pk):
+    produit = get_object_or_404(Produit, pk=pk)
+    if request.method == 'POST':
+        produit.delete()
+        messages.warning(request, f'🗑️ Produit {produit} supprimé.')
+        return redirect('produits_list')
+    return render(request, 'compta/produits_confirm_delete.html', {'produit': produit})
 
 
 # ── Export Excel ──────────────────────────────────────────────────────────────
@@ -381,6 +512,50 @@ def devis_dupliquer(request, pk):
     nouveau.save()
     messages.success(request, f'📋 Devis dupliqué → {nouveau.numero}')
     return redirect('devis_update', pk=nouveau.pk)
+
+
+# ── Commandes clients (module 1/2) ───────────────────────────────────────────
+
+def commande_list(request):
+    commandes = CommandeClient.objects.order_by('-date_commande').all()
+    return render(request, 'compta/commande_list.html', {'commandes': commandes})
+
+
+def commande_detail(request, pk):
+    commande = get_object_or_404(CommandeClient, pk=pk)
+    return render(request, 'compta/commande_detail.html', {
+        'commande': commande,
+        'lignes': commande.lignes,
+    })
+
+
+def commande_create(request):
+    form = CommandeClientForm(request.POST or None)
+    if form.is_valid():
+        commande = form.save()
+        messages.success(request, f'✅ Commande {commande.numero} créée.')
+        return redirect('commande_detail', pk=commande.pk)
+    return render(request, 'compta/commande_form.html', {'form': form, 'titre': 'Nouvelle Commande'})
+
+
+def commande_update(request, pk):
+    commande = get_object_or_404(CommandeClient, pk=pk)
+    form = CommandeClientForm(request.POST or None, instance=commande)
+    if form.is_valid():
+        form.save()
+        messages.success(request, f'✅ Commande {commande.numero} mise à jour.')
+        return redirect('commande_detail', pk=commande.pk)
+    return render(request, 'compta/commande_form.html', {'form': form, 'titre': f'Modifier {commande.numero}'})
+
+
+def commande_delete(request, pk):
+    commande = get_object_or_404(CommandeClient, pk=pk)
+    if request.method == 'POST':
+        numero = commande.numero
+        commande.delete()
+        messages.warning(request, f'🗑️ Commande {numero} supprimée.')
+        return redirect('commande_list')
+    return render(request, 'compta/commande_confirm_delete.html', {'commande': commande})
 
 
 # ── Analyse comparative ───────────────────────────────────────────────────────

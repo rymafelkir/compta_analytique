@@ -1,0 +1,84 @@
+{% extends 'compta/base.html' %} {% block title %}Liste des Commandes{% endblock
+%} {% block page_title %}Liste des Commandes{% endblock %} {% block breadcrumb
+%}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Commandes</li>
+{% endblock %} {% block content %}
+<div class="row g-2 mb-3">
+  <div class="col-auto">
+    <span class="badge bg-primary py-2 px-3" style="font-size: 0.8rem"
+      ><i class="fa fa-shipping-fast me-1"></i>{{ commandes|length }}
+      commandes</span
+    >
+  </div>
+  <div class="col-auto ms-auto">
+    <a href="{% url 'commande_create' %}" class="btn btn-primary btn-sm"
+      ><i class="fa fa-plus me-1"></i>Nouvelle commande</a
+    >
+  </div>
+</div>
+<div class="data-table">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>N° Commande</th>
+          <th>Client</th>
+          <th>Date</th>
+          <th class="text-end">CA</th>
+          <th class="text-end">MSCV</th>
+          <th class="text-end">Résultat</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in commandes %}
+        <tr>
+          <td>
+            <code>{{ c.numero }}</code><br /><small class="text-muted"
+              >{{ c.date_commande|date:"d/m/Y" }}</small
+            >
+          </td>
+          <td>{{ c.client }}</td>
+          <td>{{ c.date_commande|date:"d/m/Y" }}</td>
+          <td class="text-end">{{ c.ca|floatformat:0 }}</td>
+          <td class="text-end">{{ c.mscv|floatformat:0 }}</td>
+          <td class="text-end">{{ c.resultat_net|floatformat:0 }}</td>
+          <td>
+            <span class="badge bg-secondary">{{ c.get_statut_display }}</span>
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a
+                href="{% url 'commande_detail' c.pk %}"
+                class="btn btn-sm btn-outline-primary"
+                title="Voir"
+                ><i class="fa fa-eye"></i></a
+              ><a
+                href="{% url 'commande_update' c.pk %}"
+                class="btn btn-sm btn-outline-secondary"
+                title="Modifier"
+                ><i class="fa fa-pen"></i></a
+              ><a
+                href="{% url 'commande_delete' c.pk %}"
+                class="btn btn-sm btn-outline-danger"
+                title="Supprimer"
+                ><i class="fa fa-trash"></i
+              ></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-5">
+            Aucune commande.
+            <a href="{% url 'commande_create' %}">Créer une commande</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

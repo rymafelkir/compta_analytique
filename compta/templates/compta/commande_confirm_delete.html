@@ -1,0 +1,19 @@
+{% extends 'compta/base.html' %} {% block title %}Supprimer commande{% endblock
+%} {% block page_title %}Confirmer suppression{% endblock %} {% block breadcrumb
+%}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item">
+  <a href="{% url 'commande_list' %}">Commandes</a>
+</li>
+<li class="breadcrumb-item active">Supprimer</li>
+{% endblock %} {% block content %}
+<div class="alert alert-warning">
+  Confirmer la suppression de <strong>{{ commande.numero }}</strong> ?
+</div>
+<form method="post">
+  {% csrf_token %}<button class="btn btn-danger">Oui, supprimer</button>
+  <a href="{% url 'commande_detail' commande.pk %}" class="btn btn-secondary"
+    >Annuler</a
+  >
+</form>
+{% endblock %}

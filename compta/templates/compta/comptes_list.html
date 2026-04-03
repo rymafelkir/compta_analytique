@@ -1,0 +1,73 @@
+{% extends 'compta/base.html' %} {% block title %}Plan de Comptes SCF{% endblock
+%} {% block page_title %}Plan de Comptes SCF{% endblock %} {% block breadcrumb
+%}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Comptes</li>
+{% endblock %} {% block content %}
+<div class="row g-2 mb-3">
+  <div class="col-auto">
+    <span class="badge bg-primary py-2 px-3" style="font-size: 0.8rem"
+      ><i class="fa fa-book me-1"></i>{{ comptes|length }} comptes</span
+    >
+  </div>
+  <div class="col-auto ms-auto">
+    <a href="{% url 'comptes_create' %}" class="btn btn-primary btn-sm"
+      ><i class="fa fa-plus me-1"></i>Nouveau compte</a
+    >
+  </div>
+</div>
+<div class="data-table">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Libellé</th>
+          <th>Classe</th>
+          <th>Type Charge</th>
+          <th>Centre Analyse</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in comptes %}
+        <tr>
+          <td><code>{{ c.code }}</code></td>
+          <td>{{ c.libelle }}</td>
+          <td>Classe {{ c.classe }}</td>
+          <td>
+            <span
+              class="badge bg-{% if c.type_charge == 'fixe' %}warning{% elif c.type_charge == 'variable' %}info{% else %}secondary{% endif %}"
+              >{{ c.get_type_charge_display }}</span
+            >
+          </td>
+          <td>{{ c.centre_analyse|default:'-' }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a
+                href="{% url 'comptes_update' c.pk %}"
+                class="btn btn-sm btn-outline-secondary"
+                title="Modifier"
+                ><i class="fa fa-pen"></i></a
+              ><a
+                href="{% url 'comptes_delete' c.pk %}"
+                class="btn btn-sm btn-outline-danger"
+                title="Supprimer"
+                ><i class="fa fa-trash"></i
+              ></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-5">
+            Aucun compte.
+            <a href="{% url 'comptes_create' %}">Créer le premier</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

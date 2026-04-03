@@ -1,0 +1,86 @@
+{% extends 'compta/base.html' %} {% block title %}Commande {{ commande.numero
+}}{% endblock %} {% block page_title %}Commande {{ commande.numero }}{% endblock
+%} {% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item">
+  <a href="{% url 'commande_list' %}">Commandes</a>
+</li>
+<li class="breadcrumb-item active">{{ commande.numero }}</li>
+{% endblock %} {% block content %}
+<div class="row g-2 mb-3">
+  <div class="col-auto"><strong>Client :</strong> {{ commande.client }}</div>
+  <div class="col-auto">
+    <strong>Date :</strong> {{ commande.date_commande|date:"d/m/Y" }}
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="metric-block">
+      <div class="metric-label">CA</div>
+      <div class="metric-value">{{ commande.ca|floatformat:2 }} DA</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="metric-block">
+      <div class="metric-label">Coût Variable Total</div>
+      <div class="metric-value">{{ commande.cv|floatformat:2 }} DA</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="metric-block">
+      <div class="metric-label">Marge sur Coût Variable</div>
+      <div class="metric-value">{{ commande.mscv|floatformat:2 }} DA</div>
+    </div>
+  </div>
+</div>
+<div class="data-table">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Produit</th>
+          <th class="text-end">Quantité</th>
+          <th class="text-end">Prix Unitaire</th>
+          <th class="text-end">CA</th>
+          <th class="text-end">CV</th>
+          <th class="text-end">MSCV</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in lignes %}
+        <tr>
+          <td>{{ l.produit.nom }}</td>
+          <td class="text-end">{{ l.quantite }}</td>
+          <td class="text-end">{{ l.prix_vente_unitaire|floatformat:2 }}</td>
+          <td class="text-end">{{ l.ca|floatformat:2 }}</td>
+          <td class="text-end">{{ l.cv|floatformat:2 }}</td>
+          <td class="text-end">{{ l.mscv|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">Aucune ligne.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="row g-3 mt-3">
+  <div class="col-md-6">
+    <div class="metric-block">
+      <div class="metric-label">Seuil de rentabilité (DA)</div>
+      <div class="metric-value">
+        {{ commande.seuil_rentabilite_da|floatformat:2 }} DA
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="metric-block">
+      <div class="metric-label">Indice de sécurité</div>
+      <div class="metric-value">
+        {{ commande.indice_securite|floatformat:1 }} %
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,7 +1,10 @@
 from django import forms
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Row, Column, Submit, HTML, Fieldset
-from .models import Devis
+from .models import (
+    Devis, CommandeClient, CommandeLigne, Produit, MatierePremiere,
+    MainOeuvre, ChargeIndirecte, CentreAnalyse, Compte, FicheTechniqueLigne
+)
 
 
 class DevisForm(forms.ModelForm):
@@ -41,3 +44,57 @@ class DevisForm(forms.ModelForm):
             ),
             Submit('submit', '💾 Enregistrer le Devis', css_class='btn btn-primary btn-lg w-100 mt-3'),
         )
+
+
+class ProduitForm(forms.ModelForm):
+    class Meta:
+        model = Produit
+        fields = ['reference', 'nom', 'prix_vente_propose', 'temps_mod_heures']
+
+
+class FicheTechniqueLigneForm(forms.ModelForm):
+    class Meta:
+        model = FicheTechniqueLigne
+        fields = ['produit', 'matiere', 'quantite']
+
+
+class CommandeClientForm(forms.ModelForm):
+    class Meta:
+        model = CommandeClient
+        fields = ['client', 'date_commande', 'statut', 'charges_fixes']
+
+
+class CommandeLigneForm(forms.ModelForm):
+    class Meta:
+        model = CommandeLigne
+        fields = ['commande', 'produit', 'quantite', 'prix_vente_unitaire']
+
+
+class MatierePremiereForm(forms.ModelForm):
+    class Meta:
+        model = MatierePremiere
+        fields = ['reference', 'nom', 'cout_unitaire', 'unite']
+
+
+class MainOeuvreForm(forms.ModelForm):
+    class Meta:
+        model = MainOeuvre
+        fields = ['description', 'taux_horaire', 'centre_analyse']
+
+
+class ChargeIndirecteForm(forms.ModelForm):
+    class Meta:
+        model = ChargeIndirecte
+        fields = ['libelle', 'montant', 'nature', 'centre_analyse']
+
+
+class CompteForm(forms.ModelForm):
+    class Meta:
+        model = Compte
+        fields = ['code', 'libelle', 'classe', 'type_charge', 'centre_analyse']
+
+
+class CentreAnalyseForm(forms.ModelForm):
+    class Meta:
+        model = CentreAnalyse
+        fields = ['nom', 'description']

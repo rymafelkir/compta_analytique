@@ -1,0 +1,72 @@
+{% extends 'compta/base.html' %} {% block title %}Produits{% endblock %} {%
+block page_title %}Produits{% endblock %} {% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Produits</li>
+{% endblock %} {% block content %}
+<div class="row g-2 mb-3">
+  <div class="col-auto">
+    <span class="badge bg-primary py-2 px-3" style="font-size: 0.8rem"
+      ><i class="fa fa-cogs me-1"></i>{{ produits|length }} produits</span
+    >
+  </div>
+  <div class="col-auto ms-auto">
+    <a href="{% url 'produits_create' %}" class="btn btn-primary btn-sm"
+      ><i class="fa fa-plus me-1"></i>Nouveau produit</a
+    >
+  </div>
+</div>
+<div class="data-table">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Référence</th>
+          <th>Nom</th>
+          <th>Prix Vente</th>
+          <th>Temps MOD (h)</th>
+          <th>Coût Variable Unitaire</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in produits %}
+        <tr>
+          <td><code>{{ p.reference }}</code></td>
+          <td>{{ p.nom }}</td>
+          <td class="text-end">{{ p.prix_vente_propose|floatformat:2 }}</td>
+          <td class="text-end">{{ p.temps_mod_heures|floatformat:1 }}</td>
+          <td class="text-end">{{ p.cout_variable_unitaire|floatformat:2 }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a
+                href="{% url 'produits_detail' p.pk %}"
+                class="btn btn-sm btn-outline-primary"
+                title="Voir"
+                ><i class="fa fa-eye"></i></a
+              ><a
+                href="{% url 'produits_update' p.pk %}"
+                class="btn btn-sm btn-outline-secondary"
+                title="Modifier"
+                ><i class="fa fa-pen"></i></a
+              ><a
+                href="{% url 'produits_delete' p.pk %}"
+                class="btn btn-sm btn-outline-danger"
+                title="Supprimer"
+                ><i class="fa fa-trash"></i
+              ></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-5">
+            Aucun produit.
+            <a href="{% url 'produits_create' %}">Créer le premier</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

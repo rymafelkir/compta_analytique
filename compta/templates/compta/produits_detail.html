@@ -1,0 +1,83 @@
+{% extends 'compta/base.html' %} {% block title %}Produit {{ produit.reference
+}}{% endblock %} {% block page_title %}Produit {{ produit.reference }}{%
+endblock %} {% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item">
+  <a href="{% url 'produits_list' %}">Produits</a>
+</li>
+<li class="breadcrumb-item active">{{ produit.reference }}</li>
+{% endblock %} {% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="metric-block">
+      <div class="metric-label">Prix de Vente Proposé</div>
+      <div class="metric-value">
+        {{ produit.prix_vente_propose|floatformat:2 }} DA
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="metric-block">
+      <div class="metric-label">Temps Main d'Œuvre Directe</div>
+      <div class="metric-value">
+        {{ produit.temps_mod_heures|floatformat:1 }} h
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="metric-block">
+      <div class="metric-label">Coût Matières Premières</div>
+      <div class="metric-value">{{ produit.cout_mp|floatformat:2 }} DA</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="metric-block">
+      <div class="metric-label">Coût MOD</div>
+      <div class="metric-value">{{ produit.cout_mod|floatformat:2 }} DA</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="metric-block">
+      <div class="metric-label">Coût Variable Unitaire Total</div>
+      <div class="metric-value">
+        {{ produit.cout_variable_unitaire|floatformat:2 }} DA
+      </div>
+    </div>
+  </div>
+</div>
+<h5>Fiche Technique (Nomenclature)</h5>
+<div class="data-table">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Matière Première</th>
+          <th>Quantité</th>
+          <th>Coût Unitaire</th>
+          <th>Coût Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in fiche %}
+        <tr>
+          <td>{{ l.matiere.nom }} ({{ l.matiere.reference }})</td>
+          <td class="text-end">
+            {{ l.quantite|floatformat:2 }} {{ l.matiere.unite }}
+          </td>
+          <td class="text-end">{{ l.matiere.cout_unitaire|floatformat:4 }}</td>
+          <td class="text-end">
+            {{ l.quantite|l.matiere.cout_unitaire|mul|floatformat:2 }}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4">Aucune ligne de fiche technique.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

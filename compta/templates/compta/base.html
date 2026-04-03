@@ -390,6 +390,27 @@
         <a href="{% url 'devis_create' %}" class="nav-link">
           <i class="fa fa-plus-circle"></i> Nouveau Devis
         </a>
+        <a
+          href="{% url 'commande_list' %}"
+          class="nav-link {% if 'commande' in request.resolver_match.url_name %}active{% endif %}"
+        >
+          <i class="fa fa-shopping-cart"></i> Commandes
+        </a>
+        <a href="{% url 'commande_create' %}" class="nav-link">
+          <i class="fa fa-plus-circle"></i> Nouvelle Commande
+        </a>
+        <a
+          href="{% url 'comptes_list' %}"
+          class="nav-link {% if 'comptes' in request.resolver_match.url_name %}active{% endif %}"
+        >
+          <i class="fa fa-book"></i> Plan de Comptes SCF
+        </a>
+        <a
+          href="{% url 'produits_list' %}"
+          class="nav-link {% if 'produits' in request.resolver_match.url_name %}active{% endif %}"
+        >
+          <i class="fa fa-cogs"></i> Produits & Fiche Technique
+        </a>
         <div class="nav-section-label mt-2">Analyse</div>
         <a
           href="{% url 'analyse' %}"
@@ -398,8 +419,8 @@
           <i class="fa fa-magnifying-glass-chart"></i> Analyse Comparative
         </a>
         <a href="{% url 'export_excel' %}" class="nav-link">
-  <i class="fa fa-file-excel"></i> Exporter Excel
-</a>
+          <i class="fa fa-file-excel"></i> Exporter Excel
+        </a>
         <div class="nav-section-label mt-2">Admin</div>
         <a href="/admin/" class="nav-link">
           <i class="fa fa-cog"></i> Administration
